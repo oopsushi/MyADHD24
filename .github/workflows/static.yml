@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aesthetic ADHD Planner - oopsushi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vue.js 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <!-- Canvas Confetti untuk Efek Saweran -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;600;700&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    .font-handwriting { font-family: 'Caveat', cursive; font-size: 1.25rem; }
+    .font-sans-custom { font-family: 'Inter', sans-serif; }
+    .font-cute { font-family: 'Fredoka', cursive; }
+    
+    /* Tema Warna Pastel, Vintage, Dark & Matte untuk Daily Goal */
+    .theme-pastel { background-color: #fbcfe8; border-color: #f472b6; color: #831843; }
+    .theme-pastel-mint { background-color: #d1fae5; border-color: #34d399; color: #065f46; }
+    .theme-pastel-lavender { background-color: #ede9fe; border-color: #a78bfa; color: #5b21b6; }
+    .theme-vintage { background-color: #fef3c7; border-color: #d97706; color: #78350f; }
+    .theme-dark-charcoal { background-color: #1f2937; border-color: #f59e0b; color: #f3f4f6; }
+    .theme-dark-navy { background-color: #0f172a; border-color: #38bdf8; color: #f1f5f9; }
+    .theme-matte-sage { background-color: #84a98c; border-color: #52796f; color: #cad2c5; }
+
+    /* Tema-tema Weekly */
+    .weekly-totoro { 
+      background-color: #e2e8f0; 
+      background-image: radial-gradient(#a3e635 1px, transparent 1px), radial-gradient(#a3e635 1px, #e3ebd3 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+    .card-totoro { background-color: #fefae0; border: 2px solid #ccd5ae; color: #4a5759; }
+
+    .weekly-cute-pink { background-color: #fff0f5; }
+    .card-cute-pink { background-color: #ffffff; border: 2px solid #fbcfe8; color: #9d174d; }
+
+    .weekly-romantic-pink { background-color: #fdf2f8; }
+    .card-romantic-pink { background-color: #ffffff; border: 2px stroke #f472b6; color: #831843; }
+
+    .weekly-blueberry { background-color: #f0f4f8; }
+    .card-blueberry { background-color: #dbeafe; border: 2px solid #93c5fd; color: #1e3a8a; }
+
+    .weekly-floral-blue { background-color: #f1f5f9; }
+    .card-floral-blue { background-color: #cbd5e1; border: 2px solid #94a3b8; color: #0f172a; }
+
+    .weekly-soft-blue { background-color: #f0fdf4; }
+    .card-soft-blue { background-color: #e0f2fe; border: 2px solid #bae6fd; color: #0369a1; }
+  </style>
+</head>
+<body class="bg-pink-300 min-h-screen font-sans-custom text-gray-800 pb-12 flex items-center justify-center">
+
+  <div id="app" class="w-full max-w-2xl mx-auto my-6 bg-pink-100/90 rounded-3xl shadow-2xl overflow-hidden border-4 border-pink-400">
+    
+    <!-- ==================== HALAMAN WELCOME (SPLASH SCREEN) ==================== -->
+    <div v-if="!hasStarted" class="p-8 md:p-12 text-center space-y-6 flex flex-col items-center justify-center min-h-[500px]" :class="selectedFont">
+      <div class="space-y-3">
+        <h1 class="text-3xl md:text-4xl font-bold text-pink-700 tracking-wide">
+          Hellooooo welcomee to oopsushi 🍣✨
+        </h1>
+        <p class="text-base md:text-lg font-semibold text-pink-600 leading-relaxed">
+          I'm happy to be part of your happy life<br>
+          to be happy to be productive to be organized
+        </p>
+      </div>
+
+      <div class="w-24 h-1.5 bg-pink-400 rounded-full my-2"></div>
+
+      <div class="text-sm md:text-base font-medium text-pink-900 bg-white/80 p-6 rounded-3xl border-2 border-pink-300 shadow-inner max-w-md space-y-2">
+        <p class="font-bold text-pink-700 text-lg">ADHD it's just words</p>
+        <p>Don't think about it</p>
+        <p>Think about your now day</p>
+        <p class="font-semibold text-pink-600">You have 24 hours things to do</p>
+      </div>
+
+      <button @click="startApp($event)" class="mt-4 px-8 py-3.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition duration-200 text-lg flex items-center gap-2">
+        MY DAY 🌷🌱🌸
+      </button>
+    </div>
+
+    <!-- ==================== HALAMAN UTAMA PLANNER ==================== -->
+    <div v-else>
+      <!-- HEADER NAVIGASI MAIN MENU -->
+      <div class="bg-pink-200 p-4 flex flex-wrap justify-between items-center border-b-2 border-pink-300 gap-3">
+        <div class="flex gap-2 flex-wrap">
+          <button @click="switchTab('daily', $event)" :class="activeTab === 'daily' ? 'bg-pink-600 text-white shadow-md' : 'bg-white/80 text-pink-700 hover:bg-white'" class="px-4 py-2 rounded-2xl font-bold transition text-sm">
+            Daily Planner
+          </button>
+          <button @click="switchTab('weekly', $event)" :class="activeTab === 'weekly' ? 'bg-pink-600 text-white shadow-md' : 'bg-white/80 text-pink-700 hover:bg-white'" class="px-4 py-2 rounded-2xl font-bold transition text-sm">
+            Weekly Planner
+          </button>
+          <button @click="switchTab('chores', $event)" :class="activeTab === 'chores' ? 'bg-pink-600 text-white shadow-md' : 'bg-white/80 text-pink-700 hover:bg-white'" class="px-4 py-2 rounded-2xl font-bold transition text-sm">
+            🧹 House Chores
+          </button>
+          <button @click="switchTab('shopping', $event)" :class="activeTab === 'shopping' ? 'bg-pink-600 text-white shadow-md' : 'bg-white/80 text-pink-700 hover:bg-white'" class="px-4 py-2 rounded-2xl font-bold transition text-sm">
+            🌷🌱 Things to Buy
+          </button>
+        </div>
+
+        <!-- PILIHAN FONT TULISAN TANGAN & ARIAL/INTER -->
+        <div class="flex items-center gap-2 bg-white/60 px-3 py-1.5 rounded-xl border border-pink-300">
+          <span class="text-xs text-pink-900 font-bold">Font:</span>
+          <select v-model="selectedFont" @change="playSound('pop')" class="text-xs bg-white border border-pink-300 rounded-lg p-1 focus:outline-none font-semibold">
+            <option value="font-sans-custom">Standard (Arial / Inter)</option>
+            <option value="font-handwriting">Tulisan Tangan (Caveat)</option>
+            <option value="font-cute">Cute (Fredoka)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ==================== DAILY PLANNER ==================== -->
+      <div v-if="activeTab === 'daily'" :class="selectedFont">
+        <!-- Sampul Header Otomatis Berganti Setiap Hari -->
+        <div class="relative h-56 w-full bg-cover bg-center transition-all duration-500" :style="{ backgroundImage: `url(${dailyHeaderImage})` }">
+          <div class="absolute inset-0 bg-black/20 flex flex-col justify-end p-4">
+            <div class="bg-white/80 backdrop-blur-md rounded-xl px-4 py-2 w-fit shadow border border-white">
+              <span class="text-xs font-bold text-pink-900 block">Pilih Tanggal:</span>
+              <input type="date" v-model="selectedDate" @change="playSound('pop')" class="bg-transparent text-sm font-bold text-gray-800 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- DASHBOARD PROGRESS HARIAN -->
+        <div class="px-6 pt-6">
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-2 border-pink-300 space-y-2">
+            <div class="flex justify-between items-center">
+              <h2 class="font-bold text-pink-700 text-sm flex items-center gap-2">
+                📊 Daily Progress ({{ selectedDate }})
+              </h2>
+              <span class="text-xs font-bold text-pink-600">{{ dailyProgressPercentage }}% Selesai</span>
+            </div>
+            <div class="w-full bg-pink-100 h-3 rounded-full overflow-hidden border border-pink-200">
+              <div class="bg-pink-500 h-full transition-all duration-300" :style="{ width: dailyProgressPercentage + '%' }"></div>
+            </div>
+            <p class="text-xs text-gray-500 font-medium">
+              Jadwal Terisi Selesai: {{ completedScheduleCount }} dari {{ filledScheduleCount }} kegiatan
+            </p>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- 1. TOP 3 PRIORITY -->
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-4 border-pink-400">
+            <h2 class="font-bold text-pink-700 mb-3 text-lg flex items-center gap-2">
+              ⭐ Top 3 Priorities
+            </h2>
+            <div class="space-y-3">
+              <div v-for="(priority, index) in topPriorities" :key="index" class="flex items-center gap-2">
+                <span class="text-pink-500 font-bold">•</span>
+                <input v-model="topPriorities[index]" @input="playTypeSound" :placeholder="'Prioritas ' + (index + 1) + '...'" class="w-full bg-pink-50/50 border-4 border-pink-300 rounded-xl px-3 py-2 font-medium focus:bg-white focus:border-pink-500 focus:outline-none transition">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 24 JAM LISTS TO DO LIST -->
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-2 border-pink-300">
+            <h2 class="font-bold text-pink-700 mb-3 text-lg">🕒 24 Hours Schedule</h2>
+            <div class="space-y-2 max-h-96 overflow-y-auto pr-2">
+              <div v-for="hour in 24" :key="hour-1" class="flex items-center gap-3 bg-pink-50/40 p-1.5 rounded-xl border border-pink-100">
+                <input type="checkbox" v-model="hourlySchedule[hour-1].checked" @change="toggleCheck(hourlySchedule[hour-1].checked, $event)" class="w-5 h-5 accent-pink-500 rounded cursor-pointer">
+                <span class="w-14 text-xs font-bold text-pink-600">
+                  {{ String(hour-1).padStart(2, '0') }}:00
+                </span>
+                <input v-model="hourlySchedule[hour-1].text" @input="playTypeSound" placeholder="Tambah kegiatan..." class="flex-1 bg-white border border-pink-200 rounded-lg px-3 py-1 text-sm focus:outline-pink-400">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. DRINK TRACKER -->
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-2 border-pink-300 space-y-3">
+            <h2 class="font-bold text-pink-700 text-lg">💧 Drink Tracker</h2>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-gray-700">Ukuran:</span>
+                <select v-model="drinkSize" @change="playSound('pop')" class="bg-pink-50 border border-pink-300 rounded-xl p-2 text-sm font-bold">
+                  <option value="100">100 cc</option>
+                  <option value="200">200 cc</option>
+                </select>
+              </div>
+              
+              <div class="flex items-center gap-3">
+                <button @click="changeCount('drinkCount', -1, $event)" class="w-9 h-9 rounded-full bg-pink-200 font-bold text-pink-800 text-lg hover:bg-pink-300">-</button>
+                <span class="font-bold text-lg min-w-[70px] text-center">{{ drinkCount }} Gelas</span>
+                <button @click="changeCount('drinkCount', 1, $event)" class="w-9 h-9 rounded-full bg-pink-500 font-bold text-white text-lg hover:bg-pink-600 shadow">+</button>
+              </div>
+
+              <div class="text-xs bg-pink-100 px-3 py-2 rounded-xl text-pink-800 font-bold">
+                Keterangan: {{ drinkCount }} gelas (Total {{ drinkCount * drinkSize }} cc)
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. EAT TRACKER -->
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-2 border-pink-300 space-y-3">
+            <h2 class="font-bold text-pink-700 text-lg">🍽️ Eat Tracker</h2>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-gray-700">Porsi:</span>
+                <select v-model="eatPortion" @change="playSound('pop')" class="bg-pink-50 border border-pink-300 rounded-xl p-2 text-sm font-bold">
+                  <option value="Porsi Kecil (Snack)">Porsi Kecil (Snack)</option>
+                  <option value="Makanan Utama">Makanan Utama</option>
+                </select>
+              </div>
+              
+              <div class="flex items-center gap-3">
+                <button @click="changeCount('eatCount', -1, $event)" class="w-9 h-9 rounded-full bg-pink-200 font-bold text-pink-800 text-lg hover:bg-pink-300">-</button>
+                <span class="font-bold text-lg min-w-[70px] text-center">{{ eatCount }} Kali</span>
+                <button @click="changeCount('eatCount', 1, $event)" class="w-9 h-9 rounded-full bg-pink-500 font-bold text-white text-lg hover:bg-pink-600 shadow">+</button>
+              </div>
+
+              <div class="text-xs bg-pink-100 px-3 py-2 rounded-xl text-pink-800 font-bold">
+                Keterangan: {{ eatCount }} kali makan ({{ eatPortion }})
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. NOTES -->
+          <div class="bg-white/90 p-4 rounded-2xl shadow border-2 border-pink-300">
+            <h2 class="font-bold text-pink-700 mb-2 text-lg">📝 Notes</h2>
+            <textarea v-model="dailyNotes" @input="playTypeSound" placeholder="Tulis catatan harian kamu di sini (bisa ditekan enter ke bawah)..." class="w-full h-40 bg-pink-50/40 border-2 border-pink-300 border-dashed rounded-xl p-3 focus:bg-white focus:outline-pink-400 resize-y font-medium"></textarea>
+          </div>
+
+          <!-- 6. WEEKLY GOALS DI DAILY -->
+          <div class="p-5 rounded-2xl shadow border-2 transition-all" :class="dailyGoalTheme">
+            <div class="flex justify-between items-center mb-3">
+              <h2 class="font-bold text-lg">🎯 Weekly Goals</h2>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold">Pilih Tema:</span>
+                <select v-model="dailyGoalTheme" @change="playSound('pop')" class="text-xs rounded-lg p-1.5 border text-gray-800 bg-white font-semibold">
+                  <option value="theme-pastel">Warna Pastel Pink</option>
+                  <option value="theme-pastel-mint">Warna Pastel Mint</option>
+                  <option value="theme-pastel-lavender">Warna Pastel Lavender</option>
+                  <option value="theme-vintage">Warna Vintage Amber</option>
+                  <option value="theme-dark-charcoal">Dark Aesthetic (Charcoal Gold)</option>
+                  <option value="theme-dark-navy">Dark Aesthetic (Navy Sky)</option>
+                  <option value="theme-matte-sage">Matte Aesthetic (Sage Green)</option>
+                </select>
+              </div>
+            </div>
+            <textarea v-model="dailyGoalsText" @input="playTypeSound" placeholder="Tuliskan target mingguan kamu..." class="w-full h-28 bg-white/30 border border-gray-300/50 rounded-xl p-3 focus:outline-none resize-y font-medium text-inherit"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== WEEKLY PLANNER ==================== -->
+      <div v-if="activeTab === 'weekly'" class="p-6 space-y-6" :class="[selectedFont, selectedWeeklyTheme.bgClass]">
+        
+        <!-- Pilihan Tema Gambar/Style Weekly -->
+        <div class="flex justify-between items-center bg-white/90 p-4 rounded-2xl border-2 border-pink-300 shadow flex-wrap gap-2">
+          <div>
+            <h2 class="font-bold text-pink-700 text-lg">📅 Weekly Planner Layout</h2>
+            <p class="text-xs text-gray-500">Pilih tema estetik favorit kamu</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-pink-900">Tema Layout:</span>
+            <select v-model="selectedWeeklyThemeKey" @change="playSound('pop')" class="text-xs bg-white border border-pink-300 rounded-lg p-2 font-bold focus:outline-none shadow-sm">
+              <option value="totoro">🍃 Ghibli / Totoro (Gingham Sage)</option>
+              <option value="cutePink">🎀🌷 Cute Pink Planner (Ribbon & Bear)</option>
+              <option value="romanticPink">🌸 Romantic Pink (Tulips & Bows)</option>
+              <option value="blueberry">🫐 Blueberry Grid (Blue Soft)</option>
+              <option value="floralBlue">🌺 Floral Blue Aesthetic</option>
+              <option value="softBlue">☁️ Soft Blue Grid</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- HEADER MINGGUAN (Month & Week) -->
+        <div class="flex gap-4 bg-white/80 p-3 rounded-2xl border border-pink-200">
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-600 mb-1">Month:</label>
+            <input type="text" v-model="weeklyMonth" @input="playTypeSound" placeholder="e.g. Agustus" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-pink-400">
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs font-bold text-gray-600 mb-1">Week:</label>
+            <input type="text" v-model="weeklyWeek" @input="playTypeSound" placeholder="e.g. Minggu ke-1" class="w-full bg-white border border-gray-300 rounded-xl px-3 py-1.5 text-sm font-semibold focus:outline-pink-400">
+          </div>
+        </div>
+
+        <!-- GRID KOTAK 7 HARI + NOTES -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 7 KOTAK HARI -->
+          <div v-for="(day, i) in days" :key="i" class="p-4 rounded-2xl shadow-sm transition-all flex flex-col justify-between" :class="selectedWeeklyTheme.cardClass">
+            <div>
+              <div class="font-bold border-b pb-1 mb-2 text-base flex justify-between items-center" :class="selectedWeeklyTheme.borderClass">
+                <span>{{ day }}</span>
+                <span class="text-xs opacity-75">✨</span>
+              </div>
+              <textarea v-model="weeklyNotes[i]" @input="playTypeSound" placeholder="Tulis rencana (bisa enter ke bawah)..." class="w-full h-32 bg-transparent border-none focus:outline-none resize-y font-medium text-sm leading-relaxed" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            </div>
+          </div>
+
+          <!-- KOTAK NOTES MINGGUAN -->
+          <div class="p-4 rounded-2xl shadow-sm transition-all flex flex-col justify-between" :class="selectedWeeklyTheme.cardClass">
+            <div>
+              <div class="font-bold border-b pb-1 mb-2 text-base flex justify-between items-center" :class="selectedWeeklyTheme.borderClass">
+                <span>📝 Notes</span>
+                <span class="text-xs opacity-75">🌿</span>
+              </div>
+              <textarea v-model="weeklyNotesBox" @input="playTypeSound" placeholder="Catatan tambahan minggu ini..." class="w-full h-32 bg-transparent border-none focus:outline-none resize-y font-medium text-sm leading-relaxed" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOTAK GOALS MINGGUAN -->
+        <div class="p-5 rounded-2xl shadow-md transition-all border-2" :class="selectedWeeklyTheme.cardClass">
+          <h2 class="font-bold text-base mb-2 flex items-center gap-2">
+            🎯 <span>MY WEEKLY GOALS</span>
+          </h2>
+          <textarea v-model="weeklyGoalsText" @input="playTypeSound" placeholder="Tulis target mingguan kamu di sini (bisa tekan Enter ke bawah)..." class="w-full h-28 bg-white/50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:bg-white resize-y font-medium text-sm leading-relaxed"></textarea>
+        </div>
+
+        <!-- KOTAK MORNING ROUTINE -->
+        <div class="p-5 rounded-2xl shadow-md transition-all border-2" :class="selectedWeeklyTheme.cardClass">
+          <h2 class="font-bold text-base mb-2 flex items-center gap-2">
+            ☀️🌷🌱🌸 <span>MORNING ROUTINE</span>
+          </h2>
+          <textarea v-model="morningRoutineText" @input="playTypeSound" placeholder="Tulis rutin pagi hari kamu di sini (bisa ditekan Enter untuk baris baru)..." class="w-full h-28 bg-white/50 border border-gray-200 rounded-xl p-3 focus:outline-none focus:bg-white resize-y font-medium text-sm leading-relaxed"></textarea>
+        </div>
+
+      </div>
+
+      <!-- ==================== HALAMAN HOUSE CHORES ==================== -->
+      <div v-if="activeTab === 'chores'" class="p-6 space-y-6" :class="selectedFont">
+        <div class="bg-white/90 p-5 rounded-2xl border-2 border-pink-300 shadow space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold text-pink-700 text-xl flex items-center gap-2">
+              🧹 House Chores Progress
+            </h2>
+            <span class="text-xs font-bold bg-pink-100 text-pink-800 px-3 py-1 rounded-full border border-pink-300">
+              {{ choresProgressPercentage }}% Done
+            </span>
+          </div>
+
+          <p class="text-xs text-gray-500">Daftar tugas rumah tangga. Setiap tekan Enter saat mengetik, bulatan ⭕ otomatis bertambah!</p>
+
+          <div class="space-y-3">
+            <div v-for="(item, index) in choresList" :key="index" class="flex items-center gap-3">
+              <button @click="toggleListItem(item, $event)" 
+                      :class="item.completed ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-gray-400 border-gray-400 hover:border-pink-400'"
+                      class="w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold text-sm transition-all shrink-0">
+                <span v-if="item.completed">✓</span>
+                <span v-else>O</span>
+              </button>
+              
+              <input v-model="item.text" 
+                     @input="playTypeSound"
+                     @keydown.enter.prevent="addChoreItem(index, $event)" 
+                     @keydown.backspace="removeChoreItem(index, $event)"
+                     placeholder="Tulis tugas rumah (tekan Enter untuk baris baru)..." 
+                     :class="item.completed ? 'line-through text-gray-400' : 'text-gray-800'"
+                     class="flex-1 bg-pink-50/50 border border-pink-200 rounded-xl px-3 py-2 text-sm focus:outline-pink-400 focus:bg-white font-medium">
+
+              <button @click="deleteItem(choresList, index, $event)" class="text-gray-400 hover:text-red-500 font-bold px-2">×</button>
+            </div>
+          </div>
+
+          <button @click="addChoreItem(choresList.length - 1, $event)" class="mt-4 px-4 py-2 bg-pink-500 text-white rounded-xl text-xs font-bold hover:bg-pink-600 transition">
+            + Tambah Tugas Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== HALAMAN THINGS TO BUY ==================== -->
+      <div v-if="activeTab === 'shopping'" class="p-6 space-y-6" :class="selectedFont">
+        <div class="bg-white/90 p-5 rounded-2xl border-2 border-pink-300 shadow space-y-4">
+          <div class="flex justify-between items-center">
+            <h2 class="font-bold text-pink-700 text-xl flex items-center gap-2">
+             🛍️🌷🌱 Things to Buy Progress
+            </h2>
+            <span class="text-xs font-bold bg-pink-100 text-pink-800 px-3 py-1 rounded-full border border-pink-300">
+              {{ shoppingProgressPercentage }}% Bought
+            </span>
+          </div>
+
+          <p class="text-xs text-gray-500">Daftar belanjaan. Setiap tekan Enter saat mengetik, bulatan ⭕ otomatis bertambah!</p>
+
+          <div class="space-y-3">
+            <div v-for="(item, index) in shoppingList" :key="index" class="flex items-center gap-3">
+              <button @click="toggleListItem(item, $event)" 
+                      :class="item.completed ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-gray-400 border-gray-400 hover:border-pink-400'"
+                      class="w-7 h-7 rounded-full border-2 flex items-center justify-center font-bold text-sm transition-all shrink-0">
+                <span v-if="item.completed">✓</span>
+                <span v-else>O</span>
+              </button>
+              
+              <input v-model="item.text" 
+                     @input="playTypeSound"
+                     @keydown.enter.prevent="addShoppingItem(index, $event)" 
+                     @keydown.backspace="removeShoppingItem(index, $event)"
+                     placeholder="Tulis barang yang ingin dibeli (tekan Enter untuk baris baru)..." 
+                     :class="item.completed ? 'line-through text-gray-400' : 'text-gray-800'"
+                     class="flex-1 bg-pink-50/50 border border-pink-200 rounded-xl px-3 py-2 text-sm focus:outline-pink-400 focus:bg-white font-medium">
+
+              <button @click="deleteItem(shoppingList, index, $event)" class="text-gray-400 hover:text-red-500 font-bold px-2">×</button>
+            </div>
+          </div>
+
+          <button @click="addShoppingItem(shoppingList.length - 1, $event)" class="mt-4 px-4 py-2 bg-pink-500 text-white rounded-xl text-xs font-bold hover:bg-pink-600 transition">
+            + Tambah Barang Baru
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          hasStarted: false,
+          activeTab: 'daily',
+          selectedFont: 'font-sans-custom',
+          selectedDate: new Date().toISOString().substr(0, 10),
+          audioCtx: null,
+          
+          headerImages: [
+            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800",
+            "https://images.unsplash.com/photo-1511497584788-8767611136f0?w=800",
+            "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=800",
+            "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800",
+            "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=800",
+            "https://images.unsplash.com/photo-1470240731273-7821a6eeb6bd?w=800",
+            "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800"
+          ],
+
+          topPriorities: ['', '', ''],
+          hourlySchedule: Array.from({ length: 24 }, () => ({ checked: false, text: '' })),
+          drinkSize: '200',
+          drinkCount: 0,
+          eatPortion: 'Makanan Utama',
+          eatCount: 0,
+          dailyNotes: '',
+          dailyGoalsText: '',
+          dailyGoalTheme: 'theme-pastel',
+
+          weeklyMonth: '',
+          weeklyWeek: '',
+          days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          weeklyNotes: Array(7).fill(''),
+          weeklyNotesBox: '',
+          weeklyGoalsText: '',
+          morningRoutineText: '',
+          selectedWeeklyThemeKey: 'totoro',
+          weeklyThemes: {
+            totoro: { bgClass: 'weekly-totoro', cardClass: 'card-totoro', borderClass: 'border-amber-300' },
+            cutePink: { bgClass: 'weekly-cute-pink', cardClass: 'card-cute-pink', borderClass: 'border-pink-300' },
+            romanticPink: { bgClass: 'weekly-romantic-pink', cardClass: 'card-romantic-pink', borderClass: 'border-pink-400' },
+            blueberry: { bgClass: 'weekly-blueberry', cardClass: 'card-blueberry', borderClass: 'border-blue-300' },
+            floralBlue: { bgClass: 'weekly-floral-blue', cardClass: 'card-floral-blue', borderClass: 'border-slate-400' },
+            softBlue: { bgClass: 'weekly-soft-blue', cardClass: 'card-soft-blue', borderClass: 'border-sky-300' }
+          },
+
+          choresList: [
+            { text: '', completed: false }
+          ],
+          shoppingList: [
+            { text: '', completed: false }
+          ]
+        }
+      },
+      computed: {
+        dailyHeaderImage() {
+          const dayIndex = new Date(this.selectedDate).getDay();
+          return this.headerImages[dayIndex] || this.headerImages[0];
+        },
+        selectedWeeklyTheme() {
+          return this.weeklyThemes[this.selectedWeeklyThemeKey] || this.weeklyThemes.totoro;
+        },
+        filledScheduleCount() {
+          return this.hourlySchedule.filter(item => item.text && item.text.trim() !== '').length;
+        },
+        completedScheduleCount() {
+          return this.hourlySchedule.filter(item => item.text && item.text.trim() !== '' && item.checked).length;
+        },
+        dailyProgressPercentage() {
+          if (this.filledScheduleCount === 0) return 0;
+          return Math.round((this.completedScheduleCount / this.filledScheduleCount) * 100);
+        },
+        choresProgressPercentage() {
+          const validList = this.choresList.filter(i => i.text.trim() !== '');
+          if (validList.length === 0) return 0;
+          const completed = validList.filter(i => i.completed).length;
+          return Math.round((completed / validList.length) * 100);
+        },
+        shoppingProgressPercentage() {
+          const validList = this.shoppingList.filter(i => i.text.trim() !== '');
+          if (validList.length === 0) return 0;
+          const completed = validList.filter(i => i.completed).length;
+          return Math.round((completed / validList.length) * 100);
+        }
+      },
+      watch: {
+        selectedDate(newDate) {
+          this.loadDataForDate(newDate);
+        },
+        '$data': {
+          handler() {
+            this.saveCurrentDateData();
+          },
+          deep: true
+        }
+      },
+      mounted() {
+        this.loadDataForDate(this.selectedDate);
+      },
+      methods: {
+        // Inisialisasi Audio Context
+        initAudio() {
+          if (!this.audioCtx) {
+            this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.audioCtx.state === 'suspended') {
+            this.audioCtx.resume();
+          }
+        },
+        
+        // Efek Suara Lucu & Double Volume
+        playSound(type) {
+          this.initAudio();
+          if (!this.audioCtx) return;
+
+          const now = this.audioCtx.currentTime;
+
+          if (type === 'pop') {
+            // Suara Pop Imut & Nyaring
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.08);
+            gain.gain.setValueAtTime(0.6, now); // Double volume
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+            osc.connect(gain);
+            gain.connect(this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } 
+          else if (type === 'victory') {
+            // Suara Kemenangan "Jreng Jreng Jreng!" (Fanfare C-E-G-C)
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // Do-Mi-Sol-Do Tinggi
+            notes.forEach((freq, idx) => {
+              const osc = this.audioCtx.createOscillator();
+              const gain = this.audioCtx.createGain();
+              const startTime = now + (idx * 0.09);
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, startTime);
+              gain.gain.setValueAtTime(0.7, startTime); // Kencang
+              gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+              osc.connect(gain);
+              gain.connect(this.audioCtx.destination);
+              osc.start(startTime);
+              osc.stop(startTime + 0.35);
+            });
+          } 
+          else if (type === 'delete') {
+            // Suara Hapus / Boing Lucu
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(450, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.12);
+            gain.gain.setValueAtTime(0.5, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+            osc.connect(gain);
+            gain.connect(this.audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+          }
+        },
+
+        // Suara Ketikan ASMR Kemerduan / Mechanical Thock
+        playTypeSound() {
+          this.initAudio();
+          if (!this.audioCtx) return;
+          const now = this.audioCtx.currentTime;
+
+          // Random tone tipis biar terasa kaya ASMR keyboard beneran
+          const pitch = 800 + Math.random() * 400; 
+
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.03);
+
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        },
+
+        // Efek Hujan Saweran / Sparkle Confetti
+        triggerSaweran(event) {
+          if (typeof confetti === 'function') {
+            let x = 0.5;
+            let y = 0.5;
+            if (event && event.clientX) {
+              x = event.clientX / window.innerWidth;
+              y = event.clientY / window.innerHeight;
+            }
+            confetti({
+              particleCount: 35,
+              spread: 60,
+              origin: { x: x, y: y },
+              colors: ['#f472b6', '#fb7185', '#fef08a', '#a78bfa', '#38bdf8'],
+              ticks: 150,
+              gravity: 0.8,
+              scalar: 0.9
+            });
+          }
+        },
+
+        startApp(event) {
+          this.playSound('victory');
+          this.triggerSaweran(event);
+          this.hasStarted = true;
+        },
+        switchTab(tab, event) {
+          this.playSound('pop');
+          this.triggerSaweran(event);
+          this.activeTab = tab;
+        },
+        toggleCheck(isChecked, event) {
+          if (isChecked) {
+            this.playSound('victory');
+            this.triggerSaweran(event);
+          } else {
+            this.playSound('pop');
+          }
+        },
+        toggleListItem(item, event) {
+          item.completed = !item.completed;
+          this.toggleCheck(item.completed, event);
+        },
+        changeCount(targetKey, delta, event) {
+          this.playSound('pop');
+          this.triggerSaweran(event);
+          if (delta < 0 && this[targetKey] > 0) {
+            this[targetKey]--;
+          } else if (delta > 0) {
+            this[targetKey]++;
+          }
+        },
+        deleteItem(list, index, event) {
+          this.playSound('delete');
+          list.splice(index, 1);
+        },
+        addChoreItem(index, event) {
+          this.playSound('pop');
+          if(event) this.triggerSaweran(event);
+          this.choresList.splice(index + 1, 0, { text: '', completed: false });
+          this.$nextTick(() => {
+            const inputs = document.querySelectorAll('#app input[placeholder*="tugas rumah"]');
+            if (inputs[index + 1]) inputs[index + 1].focus();
+          });
+        },
+        removeChoreItem(index, event) {
+          if (this.choresList[index].text === '' && this.choresList.length > 1) {
+            event.preventDefault();
+            this.playSound('delete');
+            this.choresList.splice(index, 1);
+            this.$nextTick(() => {
+              const inputs = document.querySelectorAll('#app input[placeholder*="tugas rumah"]');
+              const targetIndex = index > 0 ? index - 1 : 0;
+              if (inputs[targetIndex]) inputs[targetIndex].focus();
+            });
+          }
+        },
+        addShoppingItem(index, event) {
+          this.playSound('pop');
+          if(event) this.triggerSaweran(event);
+          this.shoppingList.splice(index + 1, 0, { text: '', completed: false });
+          this.$nextTick(() => {
+            const inputs = document.querySelectorAll('#app input[placeholder*="barang yang ingin dibeli"]');
+            if (inputs[index + 1]) inputs[index + 1].focus();
+          });
+        },
+        removeShoppingItem(index, event) {
+          if (this.shoppingList[index].text === '' && this.shoppingList.length > 1) {
+            event.preventDefault();
+            this.playSound('delete');
+            this.shoppingList.splice(index, 1);
+            this.$nextTick(() => {
+              const inputs = document.querySelectorAll('#app input[placeholder*="barang yang ingin dibeli"]');
+              const targetIndex = index > 0 ? index - 1 : 0;
+              if (inputs[targetIndex]) inputs[targetIndex].focus();
+            });
+          }
+        },
+        saveCurrentDateData() {
+          const payload = {
+            topPriorities: this.topPriorities,
+            hourlySchedule: this.hourlySchedule,
+            drinkSize: this.drinkSize,
+            drinkCount: this.drinkCount,
+            eatPortion: this.eatPortion,
+            eatCount: this.eatCount,
+            dailyNotes: this.dailyNotes,
+            dailyGoalsText: this.dailyGoalsText,
+            dailyGoalTheme: this.dailyGoalTheme,
+            choresList: this.choresList,
+            shoppingList: this.shoppingList
+          };
+          localStorage.setItem(`adhd_planner_${this.selectedDate}`, JSON.stringify(payload));
+        },
+        loadDataForDate(date) {
+          const savedData = localStorage.getItem(`adhd_planner_${date}`);
+          if (savedData) {
+            const parsed = JSON.parse(savedData);
+            this.topPriorities = parsed.topPriorities || ['', '', ''];
+            this.hourlySchedule = parsed.hourlySchedule || Array.from({ length: 24 }, () => ({ checked: false, text: '' }));
+            this.drinkSize = parsed.drinkSize || '200';
+            this.drinkCount = parsed.drinkCount || 0;
+            this.eatPortion = parsed.eatPortion || 'Makanan Utama';
+            this.eatCount = parsed.eatCount || 0;
+            this.dailyNotes = parsed.dailyNotes || '';
+            this.dailyGoalsText = parsed.dailyGoalsText || '';
+            this.dailyGoalTheme = parsed.dailyGoalTheme || 'theme-pastel';
+            this.choresList = parsed.choresList || [{ text: '', completed: false }];
+            this.shoppingList = parsed.shoppingList || [{ text: '', completed: false }];
+          } else {
+            this.topPriorities = ['', '', ''];
+            this.hourlySchedule = Array.from({ length: 24 }, () => ({ checked: false, text: '' }));
+            this.drinkSize = '200';
+            this.drinkCount = 0;
+            this.eatPortion = 'Makanan Utama';
+            this.eatCount = 0;
+            this.dailyNotes = '';
+            this.dailyGoalsText = '';
+            this.dailyGoalTheme = 'theme-pastel';
+            this.choresList = [{ text: '', completed: false }];
+            this.shoppingList = [{ text: '', completed: false }];
+          }
+        }
+      }
+    }).mount('#app')
+  </script>
+</body>
+</html>
